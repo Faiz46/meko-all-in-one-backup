@@ -1,6 +1,6 @@
-![Meko All-in-One Backup for WordPress single sites](docs/meko.svg)
+[![Meko All-in-One Backup for WordPress single sites](docs/meko.svg)](https://faiz46.github.io/meko-all-in-one-backup/)
 
-[Download Meko 1.1.0 RC2](dist/meko-all-in-one-backup-1.1.0-rc2.zip?raw=true) · [Landing page source](docs/index.html)
+[Download Meko 1.1.0 RC2](dist/meko-all-in-one-backup-1.1.0-rc2.zip?raw=true) · [Visit the Meko website](https://faiz46.github.io/meko-all-in-one-backup/)
 
 # Take a client’s WordPress site to staging
 
