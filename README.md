@@ -1,5 +1,7 @@
 ![Meko All-in-One Backup for WordPress single sites](docs/meko.svg)
 
+[Download Meko 1.1.0 RC2](dist/meko-all-in-one-backup-1.1.0-rc2.zip?raw=true) · [Landing page source](docs/index.html)
+
 # Take a client’s WordPress site to staging
 
 Meko creates an encrypted backup of a WordPress installation and restores it on a separate staging site. Test a theme change, rehearse a WooCommerce update or troubleshoot a page builder with a copy of the client’s own content.
