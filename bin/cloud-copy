@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Use a preconfigured, private rclone remote, preferably crypt.
+set -euo pipefail
+[[ $# == 2 && -d $1 && $2 =~ ^[a-zA-Z0-9_-]+: ]] || { echo 'Usage: cloud-copy /private/vault remote:client-folder' >&2; exit 2; }
+for archive in "$1"/*.zip; do
+ [[ -f "$archive" && ! -L "$archive" && ${archive##*/} =~ ^[0-9]{8}-[0-9]{6}-[a-f0-9]{12}\.zip$ ]] || continue
+ rclone copyto "$archive" "${2%/}/${archive##*/}" --immutable
+done

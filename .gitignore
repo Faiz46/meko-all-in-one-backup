@@ -1,0 +1,5 @@
+*.zip
+*.sql
+.env
+wp-config.php
+__pycache__/

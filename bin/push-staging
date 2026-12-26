@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Run from the source WordPress directory. Use a pinned SSH host alias.
+set -euo pipefail
+[[ $# == 3 && $1 =~ ^[a-zA-Z0-9][a-zA-Z0-9_.@-]*$ && $2 =~ ^/[a-zA-Z0-9_./-]+$ && $3 == --isolated ]] || {
+ echo 'Usage: push-staging SSH_ALIAS /absolute/staging/path --isolated' >&2
+ exit 2
+}
+remote=(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$1")
+[[ $("${remote[@]}" "cd '$2' && wp eval 'echo wp_get_environment_type();'") == staging ]] || exit 1
+read -rs -p 'New archive password (16+ characters): ' key
+echo >&2
+archive=$(printf '%s\n' "$key" | wp client-clone export)
+[[ -f "$archive" ]] || exit 1
+tmp=$("${remote[@]}" 'umask 077; mktemp /tmp/cc.XXXXXXXXXXXX')
+[[ "$tmp" =~ ^/tmp/cc\.[a-zA-Z0-9]+$ ]] || exit 1
+trap '"${remote[@]}" "unlink $tmp"' EXIT
+"${remote[@]}" "cat > $tmp" < "$archive"
+[[ $(sha256sum < "$archive") == $("${remote[@]}" "sha256sum < $tmp") ]] || exit 1
+printf '%s\n' "$key" | "${remote[@]}" "cd '$2' && wp client-clone restore $tmp --isolated"

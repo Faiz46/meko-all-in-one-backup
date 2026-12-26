@@ -1,0 +1,48 @@
+name: Test and package
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: fixture
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mysqli, zip, mbstring
+          tools: wp-cli
+      - run: |
+          php -l client-clone/client-clone.php
+          node --check client-clone/dashboard.js
+          bash -n bin/push-staging
+          bash -n bin/cloud-copy
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install requests beautifulsoup4
+          bash tests/fixtures.sh
+      - run: zip -qr client-clone.zip client-clone && unzip -t client-clone.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-clone
+          path: client-clone.zip
+  draft:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-clone
+      - run: gh release create "$GITHUB_REF_NAME" client-clone.zip --draft --generate-notes --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
