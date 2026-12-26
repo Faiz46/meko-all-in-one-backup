@@ -1,4 +1,4 @@
-# Client Clone 1.1 RC1 test record
+# Meko All-in-One Backup 1.1 RC1 test record
 
 Local WordPress single-site installations, PHP 8.4 CLI, libzip 1.11.3 and MariaDB. The shared local volume had 5.9 GiB free initially. No network upload or third-party hosting benchmark was performed.
 

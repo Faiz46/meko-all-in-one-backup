@@ -30,11 +30,11 @@ jobs:
           python -m venv /tmp/venv
           /tmp/venv/bin/pip install requests beautifulsoup4
           bash tests/fixtures.sh
-      - run: zip -qr client-clone.zip client-clone && unzip -t client-clone.zip
+      - run: zip -qr meko-all-in-one-backup.zip client-clone && unzip -t meko-all-in-one-backup.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: client-clone
-          path: client-clone.zip
+          name: meko-all-in-one-backup
+          path: meko-all-in-one-backup.zip
   draft:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test
@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: client-clone
-      - run: gh release create "$GITHUB_REF_NAME" client-clone.zip --draft --generate-notes --repo "$GITHUB_REPOSITORY"
+          name: meko-all-in-one-backup
+      - run: gh release create "$GITHUB_REF_NAME" meko-all-in-one-backup.zip --draft --generate-notes --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}

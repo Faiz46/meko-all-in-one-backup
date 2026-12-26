@@ -1,4 +1,4 @@
-# Client Clone 1.1.0-rc1
+# Meko All-in-One Backup 1.1.0-rc2
 
 See [large-site test results](TEST-1.1.md). Use the new WP-CLI commands and bin/large-job for large sites. The original helpers below use the standard archive format.
 
@@ -11,7 +11,7 @@ See [large-site test results](TEST-1.1.md). Use the new WP-CLI commands and bin/
 
 ## Development
 
-Package from the project root with `zip -qr client-clone.zip client-clone`. Use a private GitHub repo. Pushes and pull requests run syntax checks and disposable WordPress integration tests. Version tags beginning with v also create draft releases after successful tests. Download the inner plugin ZIP from workflow artifacts. No automatic plugin updater is included.
+Package from the project root with `zip -qr meko-all-in-one-backup.zip client-clone`. Use a private GitHub repo. Pushes and pull requests run syntax checks and disposable WordPress integration tests. Version tags beginning with v also create draft releases after successful tests. Download the inner plugin ZIP from workflow artifacts. No automatic plugin updater is included.
 
 ## Previous 1.0 verification and release gates
 

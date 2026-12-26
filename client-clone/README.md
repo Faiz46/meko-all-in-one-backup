@@ -1,4 +1,4 @@
-# Client Clone 1.1.0 RC1 | Large-site migration
+# Meko All-in-One Backup 1.1.0 RC2 | Large-site migration
 
 **Use the SSH / WP-CLI path for large sites.** The dashboard, scheduled task and original CLI commands still use the standard archive format. Large .cc11.zip files require the new commands on both ends. Do not unpack or upload them through the dashboard. Install the same plugin on both sites and follow the staging isolation and snapshot instructions below before starting.
 
@@ -63,9 +63,9 @@ define('DISABLE_WP_CRON', true);
 
 ## Transfer
 
-1. On each site open Plugins → Add Plugin → Upload Plugin. Install client-clone.zip and activate. Requires PHP 8.1+, PHP ZIP with AES support, MySQL or MariaDB with create, rename and drop privileges, and no persistent object cache.
-2. On the source open Tools → Client Clone. Generate a unique random password of 24 or more characters, store it securely and click Create backup, then Download under Saved backups. Entry contents use AES-256. Filenames are visible. Protect the entire file.
-3. On staging open Tools → Client Clone. Select that backup, enter its password, confirm the snapshot and click Replace staging site. Only import unmodified archives you created from trusted sites. Archives contain executable PHP and database schema. A password does not establish who created the archive.
+1. On each site open Plugins → Add Plugin → Upload Plugin. Install meko-all-in-one-backup.zip and activate. Requires PHP 8.1+, PHP ZIP with AES support, MySQL or MariaDB with create, rename and drop privileges, and no persistent object cache.
+2. On the source open Tools → Meko All-in-One Backup. Generate a unique random password of 24 or more characters, store it securely and click Create backup, then Download under Saved backups. Entry contents use AES-256. Filenames are visible. Protect the entire file.
+3. On staging open Tools → Meko All-in-One Backup. Select that backup, enter its password, confirm the snapshot and click Replace staging site. Only import unmodified archives you created from trusted sites. Archives contain executable PHP and database schema. A password does not establish who created the archive.
 4. Sign in with the source administrator account. Save Settings → Permalinks. Clear caches and regenerate page-builder CSS if applicable. Check pages, menus, media, login, forms, mobile layout, logs and staging URLs. Check that emails and payments cannot leave staging. Rotate or remove copied keys and anonymize personal data before sharing.
 5. Delete unnecessary copies securely. Destroy the staging environment after review.
 

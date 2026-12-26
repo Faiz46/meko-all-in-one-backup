@@ -1,8 +1,8 @@
 <?php
 /*
-Plugin Name: Client Clone
-Description: Private single-site transfers from WordPress to staging. Open Tools → Client Clone.
-Version: 1.1.0-rc1
+Plugin Name: Meko All-in-One Backup
+Description: Private single-site transfers from WordPress to staging. Open Tools → Meko All-in-One Backup.
+Version: 1.1.0-rc2
 Requires PHP: 8.1
 Update URI: false
 License: GPL-2.0-or-later
@@ -346,8 +346,8 @@ if(defined('WP_CLI') && WP_CLI){
     });
 }
 add_action('admin_menu',function(){
-    add_management_page('Client Clone','Client Clone','manage_options','client-clone',function(){
-        echo '<div class="wrap" id="cc"><h1>Client Clone <small>1.1 RC1</small></h1>';
+    add_management_page('Meko All-in-One Backup','Meko All-in-One Backup','manage_options','client-clone',function(){
+        echo '<div class="wrap" id="cc"><h1>Meko All-in-One Backup <small>1.1 RC2</small></h1>';
         try{authorize();supported();$dir=vault();}
         catch(\Throwable $e){echo '<p>'.esc_html($e->getMessage()).'</p></div>';return;}
         wp_enqueue_script('cc-dashboard',plugins_url('dashboard.js',__FILE__),[],'1.0-rc1',true);
@@ -373,7 +373,7 @@ add_action('admin_menu',function(){
         <button class="button button-primary" value="export">Create backup</button>
         <?php if($stage):?>
         <hr><h3>Replace this staging site</h3>
-        <p>Only restore a trusted Client Clone archive. This replaces accounts, plugins, themes, uploads and database tables.</p>
+        <p>Only restore a trusted Meko All-in-One Backup archive. This replaces accounts, plugins, themes, uploads and database tables.</p>
         <div class="row"><input type="file" name="archive" accept=".zip"><button class="button" value="restore">Upload and restore</button></div>
         <label><input type="checkbox" name="isolated"> I took a host snapshot, isolated staging and blocked external traffic.</label>
         <?php else: ?><p>Restore is locked outside staging.</p><?php endif;?>
