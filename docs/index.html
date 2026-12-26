@@ -102,7 +102,7 @@ article a,details a,li a,footer a:not(.brand){text-decoration:underline;text-und
 <h1>Import your site<br><em>to staging.</em></h1>
 <p>Back up your WordPress files and database together. <br>Try changes on a private copy before going live.</p>
 <div class="actions"><a class="btn" href="https://github.com/Faiz46/meko-all-in-one-backup/raw/refs/heads/main/dist/meko-all-in-one-backup-1.1.0-rc2.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Get plugin ZIP</a><a class="try" href="#demo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" fill="none" stroke-width="1.7"/><path d="M10 7.8 16 12 10 16.2Z" fill="currentColor"/></svg>Try the demo</a></div>
-<small>v1.1.0 RC2 &nbsp; · &nbsp; PHP 8.1+ &nbsp; · &nbsp; Private GitHub access</small>
+<small>v1.1.0 RC2 &nbsp; · &nbsp; PHP 8.1+ &nbsp; · &nbsp; WordPress single site</small>
 </div></div>
 <section id="demo"><div class="wrap"><h2>Try an <em>import.</em></h2>
 <p id="note">Choose a sample backup and watch the staging copy change. This simulation stays in your browser.</p>
@@ -119,7 +119,7 @@ article a,details a,li a,footer a:not(.brand){text-decoration:underline;text-und
 <article><h3>Keep testing on staging</h3><p>Restore is locked on production. On staging, Meko discourages indexing and blocks standard WordPress email. Isolate the host too, since third-party integrations can bypass these controls.</p></article>
 </div></div></section>
 <section class="wrap split" id="install"><div><h2>Get <em>started.</em></h2><a class="btn" href="https://github.com/Faiz46/meko-all-in-one-backup/raw/refs/heads/main/dist/meko-all-in-one-backup-1.1.0-rc2.zip">Download plugin ZIP <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
-<small>Release candidate · Sign in to GitHub for access</small></div>
+<small>Release candidate · Test on a disposable staging site first</small></div>
 <ol><li><strong>Prepare a private staging site</strong>Take host snapshots. Use a separate database, restrict access and block outbound traffic. Set <code>WP_ENVIRONMENT_TYPE</code> to <code>staging</code>. Follow the <a href="https://github.com/Faiz46/meko-all-in-one-backup/blob/main/client-clone/README.md#prepare">isolation checklist</a>.</li>
 <li><strong>Back up the source</strong>Install the plugin ZIP on both sites. On the source, pause edits and open Tools → Meko All-in-One Backup. Create an encrypted backup and download it. Save the password separately.</li>
 <li><strong>Import and verify</strong>On fresh staging, select the backup and enter its password. Restoring replaces staging files and accounts. Sign in with the source account, save permalinks and test your pages, media and forms.</li></ol></section>
@@ -128,7 +128,7 @@ article a,details a,li a,footer a:not(.brand){text-decoration:underline;text-und
 <details><summary>Can I import a 20 GB site?</summary><p>Use the CLI and plan for at least 40 GB free on each host plus database space and margin. A <a href="https://github.com/Faiz46/meko-all-in-one-backup/blob/main/TEST-1.1.md">20 GiB sparse file test</a> passed. A full 20 GB media library remains unverified.</p></details>
 <details><summary>Which archives can I use?</summary><p>Use a trusted Meko ZIP in the dashboard or a .cc11.zip archive with the large-site CLI. Meko cannot import .wpress archives. The plugin installation ZIP contains the tool itself.</p></details>
 <details><summary>What stays on the destination?</summary><p>WordPress core, server rules and configuration stay in place. Check must-use plugins, external media and custom integrations separately.</p></details>
-<details><summary>Who can download Meko?</summary><p>This release is for authorized collaborators on client projects. Sign in with a GitHub account that has access to the <a href="https://github.com/Faiz46/meko-all-in-one-backup">private repository</a>.</p></details>
+<details><summary>Which ZIP should I install?</summary><p>Use the Download ZIP button on this page. The source archive from the <a href="https://github.com/Faiz46/meko-all-in-one-backup">GitHub repository</a> includes development files and tests.</p></details>
 </div></section></main>
 <footer class="wrap"><a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0b604a"/><path d="M8 19v7h20v-7M18 7v13m-5-5 5 5 5-5" fill="none" stroke="#fffaf0" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Meko<span>All-in-One Backup</span></a><small>WordPress single site · GPL-2.0-or-later</small><a href="https://github.com/Faiz46/meko-all-in-one-backup">GitHub ↗</a><a href="#top">Back to top ↑</a></footer>
 <script>
