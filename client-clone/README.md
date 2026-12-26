@@ -1,4 +1,51 @@
-# Client Clone 1.0.0-rc1 • Private staging release candidate
+# Client Clone 1.1.0 RC1 | Large-site migration
+
+**Use the SSH / WP-CLI path for large sites.** The dashboard, scheduled task and original CLI commands still use the standard archive format. Large .cc11.zip files require the new commands on both ends. Do not unpack or upload them through the dashboard. Install the same plugin on both sites and follow the staging isolation and snapshot instructions below before starting.
+
+## Requirements and capacity
+
+Use a 64-bit Linux host with SSH, WP-CLI, standard mysqli, PHP 8.1+, Sodium, and PHP ZIP linked to a ZIP64-capable libzip. Start with 512 MiB PHP memory. Catalog memory grows with file count, and database memory depends on the largest row. Use matching WordPress versions, URL layout and table prefixes. Set a dedicated persistent CLIENT_CLONE_DIR outside web roots on the same filesystem as wp-content. Use an independent private directory per site, mode 0700. Run as the PHP file owner.
+
+For a 20 GB media site, budget at least 40 GB **free** on the source for encrypted blocks and the final archive, plus database scratch files and margin. Also budget at least 40 GB free on staging for the transferred archive and restored tree, plus room for database tables and margin. These estimates exclude existing sites, snapshots and other copies. Check hosting quotas, inodes, database space, maximum file sizes and process limits separately. The automated checks use filesystem free space and a 256 MiB reserve. They cannot predict quotas or database growth.
+
+## Run a migration
+
+1. Freeze source writes, caches, background jobs and automatic updates. Keep the site frozen across retries. The database snapshot occurs before file processing. Make a host snapshot of both installations. Keep the destination isolated from public traffic, SMTP, payments, webhooks and shared data stores.
+2. From the source WordPress root, use a hidden Bash prompt and a unique random password from a password manager. Replace example paths and job labels.
+
+```bash
+read -rsp 'Backup password: ' password
+printf '%s\n' "$password" | wp client-clone large-export --job=client-a
+unset password
+```
+
+Add an optional flag such as `--exclude=uploads/cache,uploads/old-backups,uploads/debug.log` for exact paths relative to wp-content. Review these carefully. Top-level wp-content/cache is already outside the transfer. The job prints the final path. Transfer the completed archive to a private staging directory using a resumable tool and verify its SHA-256 against the source over a trusted channel.
+
+```bash
+rsync --partial --progress /private/source/export-client-a.cc11.zip staging:/private/incoming/
+```
+
+3. On the fresh staging installation only, confirm WP_ENVIRONMENT_TYPE is staging, then run from the destination WordPress root.
+
+```bash
+read -rsp 'Backup password: ' password
+printf '%s\n' "$password" | wp client-clone large-restore /private/incoming/export-client-a.cc11.zip --job=client-a --isolated
+unset password
+```
+
+4. Check the home and site URLs, sign in with the source account, save permalinks, purge caches and test pages, media, forms, store and integrations in isolation. Remove transfer copies and obsolete work files after verifying the snapshot and restore.
+
+## Background execution and recovery
+
+The source kit includes bin/large-job for Linux Bash with nohup. Run it from the WordPress directory using a private existing log folder owned by your user, mode 0700. For example, `/tools/bin/large-job /private/logs large-export --job=client-a`. Substitute the large-restore command and its arguments for imports. The wrapper requests the password once and prints a PID and log path. Follow with `tail -f /path/to/log`. The host must allow background processes. The CLI does not require an open browser. A provider can still stop jobs.
+
+Progress shows logical file bytes, average rate, ETA and peak PHP allocator use. It excludes scanning, database work, archive assembly and final cutover. File transfer uses encrypted 8 MiB blocks. Re-run the same command with the same password, job name, flags and unchanged files after interruption. Prior blocks are checked again. New work starts after verified checkpoints. Database export and final ZIP assembly restart as whole phases. Do not change credentials, file contents or the database between attempts. Start a new job after any change.
+
+**Never blindly retry during cutover.** The committing marker locks that restore job after a failed database or folder switch. Inspect the site, restore the host snapshot or use a fresh destination. No crash-proof transaction spans the filesystem and database. Intermediate folders can contain plaintext database rows or extracted site files. Keep private, and remove abandoned jobs only when no worker or recovery operation needs them.
+
+The optional --sparse flag estimates storage using allocated source blocks for known sparse test fixtures on sparse-capable filesystems. Avoid it for client sites. Normal mode budgets logical file sizes. Empty blocks are encoded compactly. Ordinary media are stored without additional compression. The authenticated file manifest and blocks use Sodium secretbox with an Argon2id-derived key. The inner database ZIP uses AES and is checked against the authenticated manifest. Only restore trusted source backups.
+
+## Standard dashboard workflow and shared staging requirements
 
 Use only with permission on small single-site WordPress installations. Test with dummy data first. This is a staging transfer tool, not a disaster recovery backup. It cannot read .wpress files.
 

@@ -23,6 +23,8 @@ jobs:
       - run: |
           php -l client-clone/client-clone.php
           node --check client-clone/dashboard.js
+          php -l client-clone/large.php
+          php tests/zip64.php
           bash -n bin/push-staging
           bash -n bin/cloud-copy
           python -m venv /tmp/venv

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Launch from the WordPress root. Credentials are read from the terminal only.
+set -euo pipefail
+umask 077
+[[ $# -ge 2 && $1 == /* && -d $1 && -O $1 && $(stat -c %a "$1") == 700 ]] || {
+    echo 'Use: large-job /absolute/private-log-directory large-export --job=name' >&2
+    exit 2
+}
+log=$(mktemp "$1/client-clone.XXXXXXXX.log")
+shift
+[[ $1 == large-export || $1 == large-restore ]] || exit 2
+command -v wp >/dev/null
+read -rsp 'Archive password: ' key
+printf '\n'
+[[ ${#key} -ge 16 ]] || { echo 'Minimum 16 characters' >&2; exit 2; }
+nohup wp client-clone "$@" >"$log" 2>&1 <<< "$key" &
+echo "PID $! | Log $log"

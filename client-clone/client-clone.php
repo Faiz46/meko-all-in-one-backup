@@ -2,7 +2,7 @@
 /*
 Plugin Name: Client Clone
 Description: Private single-site transfers from WordPress to staging. Open Tools → Client Clone.
-Version: 1.0.0-rc1
+Version: 1.1.0-rc1
 Requires PHP: 8.1
 Update URI: false
 License: GPL-2.0-or-later
@@ -29,7 +29,7 @@ function tables() {
     }
     return $out;
 }
-function pack_site($path,$key,$dir){
+function pack_site($path,$key,$dir,$dbOnly=false){
     global $wpdb,$wp_version;
     $zip=new \ZipArchive;
     ensure($zip->open($path,\ZipArchive::CREATE|\ZipArchive::OVERWRITE)===true);
@@ -43,21 +43,25 @@ function pack_site($path,$key,$dir){
             $out=fopen("$dir/$name.rows",'wb');
             $count=0;
             $digest=hash_init('sha256');
-            do {
-                $rows=query("SELECT * FROM `$name` LIMIT $count,200");
-                foreach($rows as $row){
+            $connection=$wpdb->dbh;
+            ensure($connection instanceof \mysqli,'A standard mysqli connection is required.');
+            $rows=$connection->query("SELECT * FROM `$name`",MYSQLI_USE_RESULT);
+            ensure($rows instanceof \mysqli_result,'Unable to stream table.');
+            try {
+                while($row=$rows->fetch_assoc()){
                     $line=base64_encode(serialize((array)$row))."\n";
                     ensure(fwrite($out,$line)===strlen($line));
                     hash_update($digest,$line);
                     $count++;
                 }
-            } while(count($rows)===200);
+                ensure(!$connection->errno,'Database stream interrupted.');
+            } finally { $rows->free(); }
             ensure(fclose($out));
             $meta['tables'][$name]=[$schema,$count,hash_final($digest)];
             ensure($zip->addFile("$dir/$name.rows","db/$name"));
         }
     } finally { query('ROLLBACK'); }
-    foreach(['plugins','themes','uploads'] as $folder){
+    if(!$dbOnly) foreach(['plugins','themes','uploads'] as $folder){
         $base=WP_CONTENT_DIR.'/'.$folder;
         if(!is_dir($base)) continue;
         ensure(!is_link($base),'Linked folders are unsupported.');
@@ -89,7 +93,7 @@ function rewrite($v,$map,$depth=0){
     }
     return strtr($v,$map);
 }
-function restore($path,$key,$dir){
+function restore($path,$key,$dir,$prepared=false){
     global $wpdb,$wp_version;
     ensure(wp_get_environment_type()==='staging','Destination must be marked staging.');
     $zip=new \ZipArchive;
@@ -105,7 +109,7 @@ function restore($path,$key,$dir){
     $existing=tables();
     ensure(!array_diff($existing,array_keys($m['tables'])),'Use a clean staging install without extra tables.');
     $folders=['plugins','themes','uploads'];
-    foreach($folders as $f) ensure(mkdir("$dir/new/$f",0755,true));
+    if(!$prepared) foreach($folders as $f) ensure(mkdir("$dir/new/$f",0755,true));
     foreach($m['files'] as $rel=>$hash){
         ensure(preg_match('~^(plugins|themes|uploads)/~',$rel) && !str_contains($rel,'\\') && !in_array('..',explode('/',$rel),true) && !str_contains($rel,"\0"),'Invalid archive path.');
         $dest="$dir/new/$rel";
@@ -114,8 +118,8 @@ function restore($path,$key,$dir){
         ensure($in && ($out=fopen($dest,'xb')));
         ensure(stream_copy_to_stream($in,$out)!==false && fclose($out) && fclose($in) && hash_file('sha256',$dest)===$hash,'File verification failed.');
     }
-    ensure(mkdir("$dir/new/plugins/client-clone"));
-    foreach(['client-clone.php','dashboard.js'] as $asset)
+    ensure(is_dir("$dir/new/plugins/client-clone") || mkdir("$dir/new/plugins/client-clone"));
+    foreach(['client-clone.php','dashboard.js','large.php'] as $asset)
         ensure(copy(__DIR__.'/'.$asset,"$dir/new/plugins/client-clone/$asset"));
     $tag=bin2hex(random_bytes(6));
     $reverse=[];
@@ -343,7 +347,7 @@ if(defined('WP_CLI') && WP_CLI){
 }
 add_action('admin_menu',function(){
     add_management_page('Client Clone','Client Clone','manage_options','client-clone',function(){
-        echo '<div class="wrap" id="cc"><h1>Client Clone <small>1.0 RC1</small></h1>';
+        echo '<div class="wrap" id="cc"><h1>Client Clone <small>1.1 RC1</small></h1>';
         try{authorize();supported();$dir=vault();}
         catch(\Throwable $e){echo '<p>'.esc_html($e->getMessage()).'</p></div>';return;}
         wp_enqueue_script('cc-dashboard',plugins_url('dashboard.js',__FILE__),[],'1.0-rc1',true);
@@ -359,6 +363,9 @@ add_action('admin_menu',function(){
         <section><h2><?=esc_html(home_url())?></h2>
         <?=esc_html(ucfirst(wp_get_environment_type()).' · WordPress '.$GLOBALS['wp_version'].' · PHP '.PHP_VERSION.' · '.size_format(disk_free_space($dir)).' free · '.size_format(wp_max_upload_size()).' per request')?>
         <p>ZIP encryption available · Daily backup <?=wp_next_scheduled('cc_daily')?'enabled':'off'?> · Last scheduled result <?=esc_html(get_option('cc_last_backup','none'))?></p>
+        </section>
+        <section><h2>Large sites · WP-CLI</h2>
+        <p>For multi-gigabyte sites, use <code>wp client-clone large-export</code> and <code>wp client-clone large-restore</code> over SSH. Use a private key file and follow the bundled README. Large archives require the CLI restore command.</p>
         </section>
         <section><form id="cc-job" data-nonce="<?=esc_attr(wp_create_nonce('cc_job'))?>">
         <h2><?=$stage?'Transfer site':'Create encrypted backup'?></h2>
@@ -385,3 +392,5 @@ add_action('admin_menu',function(){
         <?php
     });
 });
+
+if(defined('WP_CLI') && WP_CLI) require_once __DIR__.'/large.php';
